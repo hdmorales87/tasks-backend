@@ -9,6 +9,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from tasks.api.serializers import TaskSerializer
+from tasks.application.error_messages import (
+    INVALID_END_DATE,
+    INVALID_HOURS_PARAMETER,
+    INVALID_START_DATE,
+    TASK_NOT_FOUND,
+    DEFAULT_HOURS_WINDOW,
+)
 from tasks.application.services import create_task, delete_task, get_test_payload, update_task
 from tasks.models import Task
 
@@ -72,16 +79,16 @@ class TaskListView(APIView):
         if start_date:
             try:
                 start_dt = _parse_datetime_query_value(start_date, "start_date")
-            except ValueError as exc:
-                return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            except ValueError:
+                return Response({"detail": INVALID_START_DATE}, status=status.HTTP_400_BAD_REQUEST)
             queryset = queryset.filter(due_date__gte=start_dt)
 
         end_date = request.query_params.get("end_date")
         if end_date:
             try:
                 end_dt = _parse_datetime_query_value(end_date, "end_date")
-            except ValueError as exc:
-                return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            except ValueError:
+                return Response({"detail": INVALID_END_DATE}, status=status.HTTP_400_BAD_REQUEST)
             queryset = queryset.filter(due_date__lte=end_dt)
 
         search = request.query_params.get("search")
@@ -126,14 +133,14 @@ class DueSoonTasksView(APIView):
         ]
     )
     def get(self, request):
-        hours_param = request.query_params.get("hours", "24")
+        hours_param = request.query_params.get("hours", str(DEFAULT_HOURS_WINDOW))
         try:
             hours = int(hours_param)
         except (TypeError, ValueError):
-            return Response({"detail": "hours must be a non-negative integer"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": INVALID_HOURS_PARAMETER}, status=status.HTTP_400_BAD_REQUEST)
 
         if hours < 0:
-            return Response({"detail": "hours must be a non-negative integer"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": INVALID_HOURS_PARAMETER}, status=status.HTTP_400_BAD_REQUEST)
 
         now = timezone.now()
         window_end = now + timedelta(hours=hours)
@@ -155,7 +162,7 @@ class TaskDetailView(APIView):
         try:
             task = Task.objects.get(pk=pk, is_deleted=False)
         except Task.DoesNotExist:
-            return Response({"detail": "Task not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": TASK_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = self.serializer_class(instance=task, data=request.data, partial=True)
         if not serializer.is_valid():
@@ -172,7 +179,7 @@ class TaskDetailView(APIView):
         try:
             task = Task.objects.get(pk=pk, is_deleted=False)
         except Task.DoesNotExist:
-            return Response({"detail": "Task not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": TASK_NOT_FOUND}, status=status.HTTP_404_NOT_FOUND)
 
         task = delete_task(task)
         return Response(serialize_task(task))

@@ -1,39 +1,31 @@
 {
   "info": {
+    "_postman_id": "ef8e1e17-cf22-437a-81af-7de1753295ca",
     "name": "Tasks Backend API",
     "description": "Colección de Postman para la API de tareas.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38077384"
   },
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "http://127.0.0.1:8000",
-      "type": "string"
-    },
-    {
-      "key": "task_id",
-      "value": "1",
-      "type": "string"
-    },
-    {
-      "key": "access_token",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "username",
-      "value": "tester",
-      "type": "string"
-    },
-    {
-      "key": "password",
-      "value": "secret123",
-      "type": "string"
-    }
-  ],
   "item": [
     {
       "name": "Obtener token JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData && jsonData.access) {",
+              "    pm.collectionVariables.set('access_token', jsonData.access);",
+              "}",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -53,25 +45,12 @@
           ],
           "path": [
             "api",
-            "token"
+            "token",
+            ""
           ]
         }
       },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "var jsonData = pm.response.json();",
-              "if (jsonData && jsonData.access) {",
-              "    pm.collectionVariables.set('access_token', jsonData.access);",
-              "}",
-              ""
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ]
+      "response": []
     },
     {
       "name": "Health check",
@@ -84,7 +63,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/v1/health/",
+          "raw": "{{base_url}}/api/v1/health",
           "host": [
             "{{base_url}}"
           ],
@@ -94,7 +73,8 @@
             "health"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Listar tareas",
@@ -107,7 +87,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/v1/tasks/",
+          "raw": "{{base_url}}/api/v1/tasks",
           "host": [
             "{{base_url}}"
           ],
@@ -117,7 +97,8 @@
             "tasks"
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Listar tareas por vencer",
@@ -130,7 +111,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/api/v1/tasks/due-soon/?hours=24",
+          "raw": "{{base_url}}/api/v1/tasks/due-soon?hours=24",
           "host": [
             "{{base_url}}"
           ],
@@ -147,7 +128,8 @@
             }
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Crear tarea",
@@ -162,7 +144,9 @@
               "}",
               ""
             ],
-            "type": "text/javascript"
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
           }
         }
       ],
@@ -172,11 +156,15 @@
           {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
           }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Revisar jira\",\n  \"description\": \"Revisar jira\",\n  \"status\": \"pendiente\",\n  \"due_date\": \"2026-07-12T14:30:00\",\n  \"created_by\": \"admin\"\n}"
+          "raw": "{\n  \"title\": \"Revisar PR #42\",\n  \"description\": \"Revisar codigo del PR #42\",\n  \"status\": \"pendiente\",\n  \"due_date\": \"2026-07-12T14:30:00\",\n  \"created_by\": \"admin\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/api/v1/tasks/",
@@ -186,10 +174,12 @@
           "path": [
             "api",
             "v1",
-            "tasks"
+            "tasks",
+            ""
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Actualizar tarea",
@@ -218,10 +208,12 @@
             "api",
             "v1",
             "tasks",
-            "{{task_id}}"
+            "{{task_id}}",
+            ""
           ]
         }
-      }
+      },
+      "response": []
     },
     {
       "name": "Eliminar tarea",
@@ -242,10 +234,34 @@
             "api",
             "v1",
             "tasks",
-            "{{task_id}}"
+            "{{task_id}}",
+            ""
           ]
         }
-      }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "task_id",
+      "value": "1"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": "tester"
+    },
+    {
+      "key": "password",
+      "value": "secret123"
     }
   ]
 }
