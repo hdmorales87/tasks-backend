@@ -3,14 +3,18 @@ $ErrorActionPreference = "Stop"
 $projectPath = Split-Path -Parent $PSScriptRoot
 Set-Location $projectPath
 
-if (-not (Test-Path ".venv")) {
+$venvPython = Join-Path $projectPath ".venv\Scripts\python.exe"
+
+if (-not (Test-Path $venvPython)) {
     python -m venv .venv
 }
 
-.\.venv\Scripts\Activate.ps1
+if (-not (Test-Path $venvPython)) {
+    throw "No se pudo crear el entorno virtual en .venv. Verifica que Python este instalado y disponible en PATH."
+}
 
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+& $venvPython -m pip install --upgrade pip
+& $venvPython -m pip install -r requirements.txt
 
 if (-not (Test-Path ".env")) {
     @"
@@ -30,6 +34,6 @@ $env:DB_PASSWORD = "taskspassword"
 $env:DB_HOST = "127.0.0.1"
 $env:DB_PORT = "5432"
 
-python manage.py migrate
-python scripts/create_test_user.py
-python manage.py runserver 0.0.0.0:8000
+& $venvPython manage.py migrate
+& $venvPython scripts/create_test_user.py
+& $venvPython manage.py runserver 0.0.0.0:8000
