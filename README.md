@@ -69,7 +69,7 @@ se debe primero levantar el contenedor para que no hayan inconvenientes al momen
 docker compose up db -d
 ```
 
-Ir a la sección de Docker para mas detalles
+Ir a la sección de Docker para mas detalles.
 Una vez levantado el contenedor con la base de datos se procede a ejecutar el script
 
 ```powershell
