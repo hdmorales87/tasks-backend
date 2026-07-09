@@ -62,6 +62,16 @@ python manage.py test
 ```
 
 ## Ejecutar con script reproducible
+Este proyecto contiene un docker-compose el cual permite levantar un contenedor de postgresql para la conexión a base de datos
+se debe primero levantar el contenedor para que no hayan inconvenientes al momento de intentar conectarse
+
+```bash
+docker compose up db -d
+```
+
+Ir a la sección de Docker para mas detalles
+Una vez levantado el contenedor con la base de datos se procede a ejecutar el script
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup_and_run.ps1
 ```
